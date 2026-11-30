@@ -63,5 +63,5 @@ def carga_grafo(driver: Driver, directorio: str | Path = "datos") -> dict[str, i
 
 def vacia_grafo(driver: Driver) -> None:
     """Borra todos los nodos y relaciones del grafo."""
-    # TODO
-    raise NotImplementedError
+    with driver.session() as sesion:
+        sesion.run("MATCH (n) DETACH DELETE n").consume()
