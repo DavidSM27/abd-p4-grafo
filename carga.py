@@ -33,8 +33,12 @@ def crea_restricciones(driver: Driver) -> None:
     Todo nodo del grafo tiene que tener una etiqueta con restricción de
     unicidad sobre su clave.
     """
-    # TODO
-    raise NotImplementedError
+    with driver.session() as sesion:
+        for etiqueta, clave in CLAVES:
+            sesion.run(
+                f"CREATE CONSTRAINT {etiqueta.lower()}_{clave} IF NOT EXISTS "
+                f"FOR (n:{etiqueta}) REQUIRE n.{clave} IS UNIQUE"
+            ).consume()
 
 
 def carga_grafo(driver: Driver, directorio: str | Path = "datos") -> dict[str, int]:
