@@ -50,8 +50,15 @@ def carga_grafo(driver: Driver, directorio: str | Path = "datos") -> dict[str, i
     Las fechas vienen en Extended JSON (`{"$date": "..."}`) y se almacenan
     como tipo temporal, no como texto.
     """
-    # TODO
-    raise NotImplementedError
+    crea_restricciones(driver)
+    resumen = {}
+    with driver.session() as sesion:
+        for coleccion in COLECCIONES:
+            filas = lee_ndjson(directorio, coleccion)
+            for sentencia in CARGAS[coleccion]:
+                sesion.run(sentencia,filas=filas).consume()
+                resumen[coleccion] = len(filas)
+    return resumen
 
 
 def vacia_grafo(driver: Driver) -> None:
