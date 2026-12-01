@@ -19,7 +19,12 @@ es el contrato de corrección.
 # Devuelve: persona, ciudad, eventos_juntos
 # Orden: eventos_juntos descendente y, a igualdad, persona ascendente.
 G1 = """
-// TODO
+MATCH (yo:Asistente {email: $email})-[:ASISTE]->(e:Evento)<-[:ASISTE]-(otro:Asistente)
+WHERE otro <> yo
+RETURN otro.nombre AS persona,
+       trim(split(otro.direccion, ',')[0]) AS ciudad,
+       count(DISTINCT e) AS eventos_juntos
+ORDER BY eventos_juntos DESC, persona ASC
 """
 
 # ── G2 · Artistas que han compartido cartel ─────────────────────────────────
@@ -27,7 +32,13 @@ G1 = """
 # Cada pareja debe salir UNA sola vez, no una por sentido.
 # Orden: eventos_juntos descendente, luego artista_a y artista_b ascendentes.
 G2 = """
-// TODO
+MATCH (a:Artista)-[:ACTUA]->(e:Evento)<-[:ACTUA]-(b:Artista)
+WHERE a.nombre < b.nombre
+RETURN a.nombre AS artista_a,
+       b.nombre AS artista_b,
+       count(DISTINCT e) AS eventos_juntos,
+       min(e.titulo) AS un_ejemplo
+ORDER BY eventos_juntos DESC, artista_a ASC, artista_b ASC
 """
 
 # ── G3 · Eventos que se perdió pero vieron sus co-asistentes ────────────────
@@ -35,7 +46,15 @@ G2 = """
 # coincidido. Devuelve: evento, coasistentes_que_fueron. Los diez primeros.
 # Orden: coasistentes_que_fueron descendente y, a igualdad, evento ascendente.
 G3 = """
-// TODO
+MATCH (a:Asistente {email: $email})-[:ASISTE]->(e1:Evento)<-[:ASISTE]-(b:Asistente)
+WHERE b <> a
+WITH DISTINCT a, b
+MATCH (b)-[:ASISTE]->(e2:Evento)
+WHERE NOT (a)-[:ASISTE]->(e2)
+WITH e2, count(b) AS n
+RETURN e2.titulo AS evento, n AS coasistentes_que_fueron
+ORDER BY coasistentes_que_fueron DESC, evento ASC
+LIMIT 10
 """
 
 # ── G4 · Terceros alcanzables en 1..N saltos de co-asistencia ───────────────
