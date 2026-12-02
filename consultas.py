@@ -21,9 +21,8 @@ es el contrato de corrección.
 G1 = """
 MATCH (yo:Asistente {email: $email})-[:ASISTE]->(e:Evento)<-[:ASISTE]-(otro:Asistente)
 WHERE otro <> yo
-MATCH (e)-[ :SE_CELEBRA_EN]->( r:Recinto)
 RETURN otro.nombre AS persona,
-       r.ciudad AS ciudad,
+       trim(split(otro.direccion, ',')[0]) AS ciudad,
        count(DISTINCT e) AS eventos_juntos
 ORDER BY eventos_juntos DESC, persona ASC
 """
@@ -67,7 +66,18 @@ LIMIT 10
 # N es el parámetro $saltos, de 3 como máximo. Con N = 3 la consulta tiene que
 # responder en menos de 5 segundos.
 G4 = """
-// TODO
+MATCH (yo:Asistente {email: $email})-[:ASISTE]->(:Evento)<-[:ASISTE]-(d:Asistente)
+WHERE d <> yo
+WITH DISTINCT yo, d
+MATCH p = (d)-[:ASISTE*2..6]-(t:Asistente)
+WHERE t <> yo
+  AND NOT (yo)-[:ASISTE]->(:Evento)<-[:ASISTE]-(t)
+  AND NONE(n IN nodes(p) WHERE n = yo)
+  AND length(p) / 2 <= $saltos
+RETURN d.nombre AS intermedio,
+       t.nombre AS tercero,
+       min(length(p) / 2) AS saltos
+ORDER BY saltos ASC, intermedio ASC, tercero ASC
 """
 
 # ── G5 · Camino de influencia entre dos géneros ─────────────────────────────
