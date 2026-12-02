@@ -90,7 +90,16 @@ ORDER BY saltos ASC, intermedio ASC, tercero ASC
 # Si los dos géneros no están conectados, la consulta no devuelve filas. Eso es
 # correcto: hay dos géneros aislados en el grafo.
 G5 = """
-// TODO
+MATCH p = allShortestPaths(
+  (a:Genero {nombre: $desde})-[:INTERPRETA*]-(b:Genero {nombre: $hasta})
+)
+WITH [n IN nodes(p) WHERE n:Genero | n.nombre] AS generos,
+     [n IN nodes(p) WHERE n:Artista | n.nombre] AS artistas_puente
+RETURN generos,
+       artistas_puente,
+       size(generos) - 1 AS saltos_de_genero
+ORDER BY artistas_puente
+LIMIT 1
 """
 
 # ── G6 · Camino más corto entre dos asistentes ──────────────────────────────
