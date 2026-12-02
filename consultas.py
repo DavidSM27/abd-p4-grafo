@@ -21,8 +21,9 @@ es el contrato de corrección.
 G1 = """
 MATCH (yo:Asistente {email: $email})-[:ASISTE]->(e:Evento)<-[:ASISTE]-(otro:Asistente)
 WHERE otro <> yo
+MATCH (e)-[ :SE_CELEBRA_EN]->( r:Recinto)
 RETURN otro.nombre AS persona,
-       trim(split(otro.direccion, ',')[0]) AS ciudad,
+       r.ciudad AS ciudad,
        count(DISTINCT e) AS eventos_juntos
 ORDER BY eventos_juntos DESC, persona ASC
 """
