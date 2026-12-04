@@ -109,7 +109,15 @@ LIMIT 1
 # Hay varios caminos igual de cortos: devuelve UNA sola fila, la del camino que
 # va primero al ordenar por eventos_puente.
 G6 = """
-// TODO
+MATCH (origen:Asistente {email: $desde}), (destino:Asistente {email: $hasta})
+MATCH p = allShortestPaths((origen)-[:ASISTE*]-(destino))
+WITH [n IN nodes(p) WHERE n:Asistente | n.nombre] AS personas,
+     [n IN nodes(p) WHERE n:Evento | n.titulo] AS eventos_puente
+RETURN personas,
+       eventos_puente,
+       size(eventos_puente) AS saltos
+ORDER BY eventos_puente, personas
+LIMIT 1
 """
 
 # ── G7 · Artistas recomendados ──────────────────────────────────────────────
@@ -118,7 +126,21 @@ G6 = """
 # han visto), eventos (en cuántos eventos distintos), generos (lista ORDENADA).
 # Orden: coasistentes descendente, eventos descendente, artista ascendente.
 G7 = """
-// TODO
+MATCH (yo:Asistente {email: $email})-[:ASISTE]->(:Evento)<-[:ASISTE]-(co:Asistente)
+WHERE co <> yo
+WITH DISTINCT yo, co
+MATCH (co)-[:ASISTE]->(e:Evento)<-[:ACTUA]-(artista:Artista)
+WHERE NOT EXISTS { (yo)-[:ASISTE]->(:Evento)<-[:ACTUA]-(artista) }
+WITH artista, count(DISTINCT co) AS coasistentes, count(DISTINCT e) AS eventos
+MATCH (artista)-[:INTERPRETA]-(g:Genero)
+WITH artista, coasistentes, eventos, g
+ORDER BY g.nombre
+WITH artista, coasistentes, eventos, collect(g.nombre) AS generos
+RETURN artista.nombre AS artista,
+       coasistentes,
+       eventos,
+       generos
+ORDER BY coasistentes DESC, eventos DESC, artista ASC
 """
 
 
